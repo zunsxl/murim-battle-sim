@@ -4,17 +4,16 @@ A third-person, high-speed aerial Murim / Wuxia / Xuanhuan boss-battle and duel 
 
 ## Workflow & Repository Guide
 
-This repository uses an agentic, spec-driven pipeline governed by deterministic quality gates:
+This repository uses the canonical **5-role Hard-Strict Baseline** from `zunsxl/agents` and `zunsxl/agent-workflow-monitor`, configured via root [`project-profile.json`](project-profile.json):
 
 1. **Source of Truth:**
-   - [docs/project-profile.md](docs/project-profile.md) — Engine, module layout, art generation pipelines (Nano Banana + Tripo3D + Blender `bpy` + UE5 Chaos/IKRig/Niagara), naming prefixes, and verification suites.
-   - [docs/decisions.md](docs/decisions.md) — Authoritative owner decisions, standing rules (`DEC-000`, `PROC-001`–`PROC-005`), art sourcing rules (`ART-RULE-001`–`004`), and art pipeline decisions (`PIPE-001`–`005`).
-   - [docs/vision.md](docs/vision.md), [docs/scope.md](docs/scope.md), [docs/art-direction.md](docs/art-direction.md) — Player-facing vision, roadmap, and visual bible (owned by `Product Manager` and `Designer` with the owner).
-2. **Agent Profiles (`agents/`):**
-   - `product-manager.md` → `software-architect.md` → `designer.md` → `orchestrator.md` → (`implementer.md`, `technical-artist.md`, `designer.md`) → `art-reviewer.md`
-3. **Deterministic Quality Gates (`quality-gates/`):**
-   - Run `python quality-gates/run_gates.py --list` to inspect all 7 zero-dependency gates.
-   - Run `python -m unittest discover -s quality-gates/tests -v` to verify the gate suite itself.
+   - [project-profile.json](project-profile.json) — Machine-readable profile consumed by `zunsxl/agents` (`planner`, `implementer`, `technical-artist`, `code-reviewer`, `art-reviewer`) and `agent-workflow-monitor`.
+   - [docs/project-profile.md](docs/project-profile.md) — Human-readable technical reference (UE5 module layout, Nano Banana + Tripo3D + Blender `bpy` + Chaos/IKRig/Niagara pipelines, naming prefixes, verification suites).
+   - [docs/decisions.md](docs/decisions.md) — Authoritative owner decisions and standing rules.
+   - [docs/vision.md](docs/vision.md), [docs/scope.md](docs/scope.md), [docs/art-direction.md](docs/art-direction.md) — Vision, roadmap, and visual bible.
+2. **Deterministic Quality Gates (`quality-gates/`):**
+   - Run `python3 quality-gates/run_gates.py --list` to inspect all 7 zero-dependency gates.
+   - Run `python3 -m unittest discover -s quality-gates/tests -v` to verify the gate suite itself.
 
 ## Local Setup
 

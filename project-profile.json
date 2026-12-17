@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Murim Battle Simulator",
+    "slug": "murim-battle-sim",
+    "short_prefix": "mbs",
+    "description": "Third-person, high-speed aerial Murim / Wuxia / Xuanhuan boss-battle and duel action game in Unreal Engine 5 with Chaos Destruction battle arenas and Niagara combat VFX.",
+    "domain": "game",
+    "engine": "Unreal Engine 5",
+    "primary_languages": ["C++20", "Python", "UE5 Blueprints"],
+    "version_file": "VERSION",
+    "release_artifact_prefix": "MurimBattleSimulator"
+  },
+  "paths": {
+    "orchestrator_logs": "Saved/Logs/orchestrator",
+    "look_lock_logs": "Saved/Logs/look-lock",
+    "specs_dir": "docs/specs",
+    "references_dir": "docs/references",
+    "previews_dir": "Saved/Previews",
+    "playtest_captures_dir": "Saved/PlaytestCaptures",
+    "playtest_dir": "tests/playtest",
+    "playtest_baselines_dir": "tests/playtest/baselines",
+    "art_source_dir": "ArtSource",
+    "staging_dir": "Staging",
+    "content_dir": "Content",
+    "source_dir": "Source",
+    "config_dir": "Config",
+    "decisions_doc": "docs/decisions.md",
+    "vision_doc": "docs/vision.md",
+    "scope_doc": "docs/scope.md",
+    "art_direction_doc": "docs/art-direction.md",
+    "art_manifest_doc": "ArtSource/ART_README.md",
+    "media_roots": ["docs/references", "Saved/Previews", "Saved/PlaytestCaptures"],
+    "allowed_root_files": ["VERSION", "project-profile.json", ".gitignore", ".env.local.example", "README.md", "MurimBattleSimulator.uproject"]
+  },
+  "build": {
+    "project_file_glob": "*.uproject",
+    "python_venv": ".venv",
+    "verify_script": "tools/verify-all.sh",
+    "quality_gates_script": "quality-gates/run_gates.py",
+    "quality_gates_command": ["quality-gates/run_gates.py", "code-quality", "correctness-maintainability", "security-privacy", "--run-tests"],
+    "art_lint_script": "tools/art/lint_art.py",
+    "perf_profile_script": "",
+    "engine_import_script": "tools/ue_import/run_ue_steps.py",
+    "playtest_script": "tests/playtest/run_playtests.py",
+    "smoke_playtest_command": [],
+    "pre_merge_verify_command": [],
+    "strict_baseline": true,
+    "allow_no_gates": false,
+    "build_cache_dirs": ["Intermediate", "DerivedDataCache", "Binaries"],
+    "env_var_prefixes": ["MBS_", "UE_"]
+  },
+  "process_patterns": {
+    "engine_tools": ["UnrealEditor-Cmd.exe", "UnrealBuildTool.exe", "RunUAT.bat"],
+    "art_tools": ["blender.exe"],
+    "test_patterns": ["verify-all.sh", "run_gates.py", "run_playtests.py", "unittest"]
+  },
+  "review_artifacts": {
+    "design_review_pattern": "tests/playtest/{version}-visual-review.md",
+    "art_review_glob": "tests/playtest/{version}-art-review*.md",
+    "baseline_dir_pattern": "tests/playtest/baselines/{version}",
+    "look_lock_cover_subtitle": "Murim Battle Simulator • Visual Look-Lock Review Deck",
+    "art_audit_pattern": "docs/art_audit_findings_{version}.md",
+    "perf_audit_pattern": "docs/perf_audit_findings_{version}.md"
+  },
+  "agents": {
+    "enabled_roles": [
+      "planner",
+      "implementer",
+      "technical-artist",
+      "code-reviewer",
+      "art-reviewer"
+    ],
+    "trusted_authors": ["zunsxl"],
+    "art_pipeline_enabled": true,
+    "character_pipeline_enabled": true
+  },
+  "sections": {
+    "PROJECT_OVERVIEW": "Murim Battle Simulator is a third-person, high-speed aerial Murim / Wuxia / Xuanhuan boss-battle and duel action game in Unreal Engine 5 with bounded destructible arenas, Chaos Geometry Collections, GAS abilities, and Niagara Xuanhuan combat VFX.",
+    "ENGINE_AND_TOOLCHAIN": "Unreal Engine 5 (C++20 Core & Runtime + UE5 Blueprints/GAS/Niagara/Chaos/IKRig + Python 3.11+ Editor API & Blender bpy). Dev OS: Windows 11 (PowerShell 7 + Git Bash). Targets: DevelopmentEditor, Test (PT-N playtests with dev hooks), Shipping (#if !UE_BUILD_SHIPPING strips all dev hooks). Version files: VERSION and Config/DefaultGame.ini (ProjectVersion=). Local paths live in gitignored .env.local.",
+    "CODEBASE_LAYOUT": "Source/MurimCore (pure headless C++20 combat rules, qi/damage math, cooldowns, boss state machines; Core module ONLY), Source/MurimGame (UE5 Actors, GAS Abilities/Effects, Enhanced Input, Flight/Movement, Chaos Destruction, Niagara VFX, UI, Test-build dev hooks), Source/MurimEditor (editor-only utilities). ArtSource/ -> Staging/ -> Content/{Core,Data,Characters,Weapons,Arenas,VFX,UI,Gameplay,Maps}. Tools under tools/{art,dcc,ue_import}/, gates under quality-gates/, tests under tests/{core,engine,playtest}/.",
+    "ARCHITECTURE_RULES": "Strict MurimCore vs MurimGame vs MurimEditor boundary: zero CoreUObject/Engine/UMG/Slate/Audio/UnrealEd includes in MurimCore, explicitly seeded deterministic PRNG only. All Content/Data JSON files require integer schemaVersion and <= 64 KiB with warning + safe-default fallback. Strip all dev/playtest hooks under #if !UE_BUILD_SHIPPING. Unbind every delegate on teardown; zero per-Tick heap allocations or full-world scans.",
+    "ART_DIRECTION_SUMMARY": "Semi-Realistic 3D CG Donghua / PBR visual direction defined in docs/art-direction.md. Bounded high-verticality battle arenas with expressive combat readability, Xuanhuan Daoist arrays, ink-wash impact frames, and flowing robes. Reference mockups in docs/references/vX.Y.Z/ are never shipped; all asset provenance must be recorded in ArtSource/ART_README.md.",
+    "ASSET_PIPELINE": "Deterministic ArtSource/ -> Staging/ (LINT-ART-* + art-quality) -> Content/ (headless UnrealEditor-Cmd import). 2D concepts/turnarounds/masks via Nano Banana + Python/Pillow; 3D arenas/weapons/VFX meshes via Blender bpy / Tripo3D / licensed packs. Prefixes: T_, M_, MI_, MF_, MPC_, PP_, SM_, SK_, GC_, UCX_/UBX_, A_, AM_, ABP_, IKR_, RTG_, CR_, NS_, GA_, GE_, BP_, DA_, WBP_. Suffixes: _D (sRGB), _N (Normalmap), _ORM (Masks), _E, _M. FBX 7.4+ binary, Z-up, X-forward, cm, triangulated, watertight closed-manifold for Chaos GC_.",
+    "CHARACTER_PIPELINE": "4-view orthographic A-pose turnarounds (weapons omitted) -> Tripo3D multiview_to_model + animate_rig (or licensed Fab skeletons) -> Blender bpy cleanup (multi-material slots Skin/Hair/Cloth/Metal, PBR bake, hand/back weapon sockets) -> canonical UE5 IKR_MurimHumanoid / RTG_ retargeting + Chaos Cloth / AnimDynamics for robes/sleeves/hair. Weapons staged separately as socketed SM_.",
+    "SCALABILITY_AND_PERFORMANCE": "Reference target (PROC-005): Windows 11 desktop 1920x1080 (1080p) @ 60 FPS (16.6 ms total frame budget) during active Chaos pillar fracturing, simultaneous Niagara beam barrages, and Chaos Cloth simulation. Debris auto-fade and pooling mandatory.",
+    "VERIFICATION_COMMANDS": "Focused & full suites via bash tools/verify-all.sh --suite <core|engine|art|playtest|all>. Headless core and art checks run concurrently; GPU-bound engine and playtest suites serialize strictly one worktree at a time.",
+    "QUALITY_GATES": "Deterministic gates via python3 quality-gates/run_gates.py (product-spec, art-inventory, requirements-architecture, security-privacy, art-quality, code-quality, correctness-maintainability --run-tests). Self-waivers prohibited; only explicit owner waivers logged in docs/decisions.md apply.",
+    "REVIEW_AND_RELEASE_ARTIFACTS": "Specs under docs/specs/vX.Y.Z-technical-spec.md (and optional vX.Y.Z.md). Cold read-only art-reviewer and code-reviewer verify PR branches before merge; baselines under tests/playtest/baselines/vX.Y.Z/. Release artifact prefix: MurimBattleSimulator.",
+    "GOVERNANCE_DOCS": "docs/project-profile.md, docs/decisions.md, docs/vision.md, docs/scope.md, docs/art-direction.md, ArtSource/ART_README.md, and docs/specs/."
+  }
+}
